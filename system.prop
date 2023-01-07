@@ -7,9 +7,6 @@ audio.offload.min.duration.secs=30
 audio.offload.video=true
 persist.vendor.audio.hac.enable=false
 
-# Bluetooth
-persist.bluetooth.a2dp_offload.cap=sbc-aac-aptx-aptxhd-ldac
-
 # Display
 debug.gralloc.gfx_ubwc_disable=0
 debug.sf.enable_hwc_vds=1
