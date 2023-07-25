@@ -4,11 +4,11 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
-on property:ro.boot.project_name=20021
+on property:ro.boot.prjname=20021
     setprop ro.boot.hardware.revision "CN"
 
-on property:ro.boot.project_name=20022
+on property:ro.boot.prjname=20022
     setprop ro.boot.hardware.revision "CN"
 
-on property:ro.boot.project_name=20221
+on property:ro.boot.prjname=20221
     setprop ro.boot.hardware.revision "IN"
