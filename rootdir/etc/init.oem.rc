@@ -275,7 +275,6 @@ on boot
 
 on init
     setprop vendor.boot.verifiedbootstate ${ro.boot.verifiedbootstate}
-    setprop vendor.boot.hw_version ${ro.boot.hw_version}
 
 on post-fs
 #ifdef VENDOR_EDIT
@@ -405,7 +404,6 @@ on post-fs-data
 #endif /* VENDOR_EDIT */
 
 #ifdef VENDOR_EDIT
-    mkdir /data/vendor_de/silead 0770 system system
     mkdir /mnt/vendor/persist/silead 0777 system system
     mkdir /mnt/vendor/persist/goodix 0777 system system
 #endif /* VENDOR_EDIT */
@@ -641,13 +639,6 @@ on property:vendor.wlan.ftm.daemon=off
 
 on property:vendor.wlan.write.con_mode=*
    write /sys/module/wlan/parameters/con_mode ${vendor.wlan.write.con_mode}
-
-#ifdef VENDOR_EDIT
-#len.nie@bsp, 2020/11/04. add for dump fingerprint data
-on property:gf.debug.dump_path=*
-    mkdir /sdcard/Android/data/gf_file 0755 system ext_data_rw
-
-#endif
 
 # ken.lin@ASTI, 2019/6/21, add for memplus
 service memplus_config /vendor/bin/sh /vendor/etc/vendor.memplus.sh
