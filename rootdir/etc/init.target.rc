@@ -69,13 +69,7 @@ on early-boot
     start vendor.sensors
 
 on boot
-    # loc_launcher crashes on PDVM00 — keep stopped
-    stop loc_launcher
-
-#USB controller configuration
     setprop vendor.usb.controller 4e00000.dwc3
-
-on boot
     write /dev/cpuset/background/cpus 0-3
 
 on boot && property:persist.vendor.usb.controller.default=*
