@@ -5,6 +5,7 @@ type oppo_reserve_radio_file, file_type;
 
 # procfs
 type proc_flash_light_file, fs_type, proc_type;
+type vendor_proc_opbootfrom, fs_type, proc_type;
 type proc_touchpanel, fs_type, proc_type;
 
 # sysfs
