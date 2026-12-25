@@ -200,6 +200,9 @@ ro.incremental.enable=true
 # Keystore
 ro.hardware.keystore_desede=true
 
+# Media
+vendor.media.target.version=0
+
 # OTG
 persist.sys.oem.otg_support=true
 
