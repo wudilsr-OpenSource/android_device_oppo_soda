@@ -28,17 +28,12 @@
 #
 
 #
-# start ril-daemon only for targets on which radio is present
+# Start QCRIL only for targets on which radio is present
 #
 baseband=`getprop ro.baseband`
-sgltecsfb=`getprop persist.vendor.radio.sglte_csfb`
 datamode=`getprop persist.vendor.data.mode`
 low_ram=`getprop ro.config.low_ram`
-qcrild_status=true
 
-#
-# ifdef VENDOR_EDIT
-# add for dual sim card config
 dual_sim=`cat /sys/module/printk/parameters/dual_sim`
 
 if [ "$dual_sim" = "Y" ]
@@ -47,112 +42,37 @@ then
 else
     setprop ro.vendor.radio.multisim.config ssss
 fi
-##endif
-#
-
 
 case "$baseband" in
     "apq" | "sda" | "qcs" )
-    setprop ro.vendor.radio.noril yes
-    stop vendor.ril-daemon
-    stop vendor.qcrild
-esac
-
-case "$baseband" in
+        setprop ro.vendor.radio.noril yes
+        stop vendor.qcrild
+        ;;
     "msm" | "csfb" | "svlte2a" | "mdm" | "mdm2" | "sglte" | "sglte2" | "dsda2" | "unknown" | "dsda3" | "sdm" | "sdx" | "sm6")
 
-    # For older modem packages launch ril-daemon.
-    if [ -f /vendor/firmware_mnt/verinfo/ver_info.txt ]; then
-        modem=`cat /vendor/firmware_mnt/verinfo/ver_info.txt |
-                sed -n 's/^[^:]*modem[^:]*:[[:blank:]]*//p' |
-                sed 's/.*MPSS.\(.*\)/\1/g' | cut -d \. -f 1`
-        if [ "$modem" = "AT" ]; then
-            version=`cat /vendor/firmware_mnt/verinfo/ver_info.txt |
-                    sed -n 's/^[^:]*modem[^:]*:[[:blank:]]*//p' |
-                    sed 's/.*AT.\(.*\)/\1/g' | cut -d \- -f 1`
-            if [ ! -z $version ]; then
-                if [ "$version" \< "3.1" ]; then
-                    qcrild_status=false
-                fi
-            fi
-        elif [ "$modem" = "TA" ]; then
-            version=`cat /vendor/firmware_mnt/verinfo/ver_info.txt |
-                    sed -n 's/^[^:]*modem[^:]*:[[:blank:]]*//p' |
-                    sed 's/.*TA.\(.*\)/\1/g' | cut -d \- -f 1`
-            if [ ! -z $version ]; then
-                if [ "$version" \< "3.0" ]; then
-                    qcrild_status=false
-                fi
-            fi
-        elif [ "$modem" = "JO" ]; then
-            version=`cat /vendor/firmware_mnt/verinfo/ver_info.txt |
-                    sed -n 's/^[^:]*modem[^:]*:[[:blank:]]*//p' |
-                    sed 's/.*JO.\(.*\)/\1/g' | cut -d \- -f 1`
-            if [ ! -z $version ]; then
-                if [ "$version" \< "3.2" ]; then
-                    qcrild_status=false
-                fi
-            fi
-        elif [ "$modem" = "TH" ]; then
-            qcrild_status=false
-        fi
-    fi
-
-    if [ "$qcrild_status" = "true" ]; then
-        # Make sure both rild, qcrild are not running at same time.
-        # This is possible with vanilla aosp system image.
-        stop vendor.ril-daemon
-
-        start vendor.qcrild
-    else
-        start vendor.ril-daemon
-    fi
-
+    start vendor.qcrild
     case "$baseband" in
-        "svlte2a" | "csfb")
-          start qmiproxy
-        ;;
-        "sglte" | "sglte2" )
-          if [ "x$sgltecsfb" != "xtrue" ]; then
-              start qmiproxy
-          else
-              setprop persist.vendor.radio.voice.modem.index 0
-          fi
-        ;;
+        sglte|sglte2)
+            if [ "$(getprop persist.vendor.radio.sglte_csfb)" = true ]; then
+                setprop persist.vendor.radio.voice.modem.index 0
+            fi
+            ;;
     esac
 
-    multisim=`getprop persist.radio.multisim.config`
-
-    if [ "$multisim" = "dsds" ] || [ "$multisim" = "dsda" ]; then
-        if [ "$qcrild_status" = "true" ]; then
-          start vendor.qcrild2
-        else
-          start vendor.ril-daemon2
-        fi
-    elif [ "$multisim" = "tsts" ]; then
-        if [ "$qcrild_status" = "true" ]; then
-          start vendor.qcrild2
-          start vendor.qcrild3
-        else
-          start vendor.ril-daemon2
-          start vendor.ril-daemon3
-        fi
-    fi
+    case "$(getprop persist.radio.multisim.config)" in
+        dsds|dsda) start vendor.qcrild2 ;;
+        tsts)
+            start vendor.qcrild2
+            start vendor.qcrild3
+            ;;
+    esac
 
     case "$datamode" in
-        "tethered")
+        tethered|concurrent)
             start vendor.dataqti
             if [ "$low_ram" != "true" ]; then
-              start vendor.dataadpl
+                start vendor.dataadpl
             fi
-            ;;
-        "concurrent")
-            start vendor.dataqti
-            if [ "$low_ram" != "true" ]; then
-              start vendor.dataadpl
-            fi
-            ;;
-        *)
             ;;
     esac
 esac
