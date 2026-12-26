@@ -8,6 +8,8 @@
 # Devices
 /dev/byte-cntr            u:object_r:byte_cntr_device:s0
 /dev/esfp0                u:object_r:egis_finger_device:s0
+/dev/fpsdev0              u:object_r:fingerprintd_device:s0
+/dev/goodix_fp            u:object_r:fingerprintd_device:s0
 /dev/cc_ctl               u:object_r:graphics_device:s0
 /dev/memplus              u:object_r:memplus_device:s0
 /dev/silead_fp            u:object_r:silead_fpd_device:s0
