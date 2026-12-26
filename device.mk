@@ -116,7 +116,6 @@ PRODUCT_PACKAGES += \
     audio.r_submix.default \
     audio.usb.default \
     liba2dpoffload \
-    libbatterylistener \
     libcomprcapture \
     libexthwplugin \
     libhdmiedid \
