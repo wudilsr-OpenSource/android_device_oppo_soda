@@ -34,13 +34,21 @@ baseband=`getprop ro.baseband`
 datamode=`getprop persist.vendor.data.mode`
 low_ram=`getprop ro.config.low_ram`
 
-dual_sim=`cat /sys/module/printk/parameters/dual_sim`
-
-if [ "$dual_sim" = "Y" ]
-then
-    setprop ro.vendor.radio.multisim.config dsds
-else
-    setprop ro.vendor.radio.multisim.config ssss
+# Use the same mode for QCRIL and init's asynchronous persist property update.
+multisim=$(getprop ro.vendor.radio.multisim.config)
+if [ -z "$multisim" ]; then
+    case "$(cat /sys/module/printk/parameters/dual_sim)" in
+        Y) multisim=dsds ;;
+        N) multisim=ssss ;;
+        *)
+            multisim=$(getprop persist.radio.multisim.config)
+            case "$multisim" in
+                ssss|dsds|dsda|tsts) ;;
+                *) multisim=dsds ;;
+            esac
+            ;;
+    esac
+    setprop ro.vendor.radio.multisim.config "$multisim"
 fi
 
 case "$baseband" in
@@ -59,7 +67,7 @@ case "$baseband" in
             ;;
     esac
 
-    case "$(getprop persist.radio.multisim.config)" in
+    case "$multisim" in
         dsds|dsda) start vendor.qcrild2 ;;
         tsts)
             start vendor.qcrild2
