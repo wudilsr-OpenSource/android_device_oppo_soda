@@ -59,6 +59,22 @@ fi
 
 function blob_fixup() {
     case "${1}" in
+        vendor/lib64/libsdmcore.so)
+            [ -n "$2" ] || return 0
+            # PDVM00 HWEventsDRM::SetEventState: a disabled callback does not
+            # cancel a queued DRM vblank. Keep it pending until HandleVSync.
+            local stock=8e571611253bb1ecb137e585d3923e778151f1263be37baf6b95e6ede6d46e30
+            local fixed=bd33b184bb8d6abb4a778b0af496d3bdd69861d534a91584a351c44fde52fd51
+            if [[ $(sha256sum "$2") == "$stock "* ]]; then
+                # ldrb w8, [x20, #0x6d]; tbz w21, #0, done; cbnz w8, done
+                "${SIGSCAN}" -p "95 04 00 36 88 B6 41 39 C8 02 00 35" \
+                    -P "88 B6 41 39 95 04 00 36 68 04 00 35" -f "$2" || return 1
+            fi
+            if [[ $(sha256sum "$2") != "$fixed "* ]]; then
+                echo "Unexpected libsdmcore.so; recheck the PDVM00 vblank fixup" >&2
+                return 1
+            fi
+            ;;
         system_ext/lib64/libwfdnative.so)
             [ "$2" = "" ] && return 0
             sed -i "s/android.hidl.base@1.0.so/libhidlbase.so\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00/" "${2}"
